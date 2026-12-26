@@ -8,7 +8,6 @@ import android.hardware.display.VirtualDisplay
 import android.media.projection.MediaProjection
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.view.Display
 import android.view.Surface
 import java.util.concurrent.CopyOnWriteArraySet
@@ -33,6 +32,7 @@ object Mirror {
     val live get() = display != null && car != null
     /** Size of the part of the car screen the mirror may use. */
     val carArea get() = car?.area
+    val carOwner get() = car?.owner
 
     /** Whether the car is in night mode. */
     var carDark = false
@@ -53,6 +53,7 @@ object Mirror {
     fun startCapture(projection: MediaProjection) {
         phone = phoneSize()
         val (w, h) = MirrorGeometry.captureSize(phone.x, phone.y)
+        Diary.note("capture starts, phone ${phone.x}x${phone.y}, picture ${w}x$h")
         val input = renderer.openInput(w, h)
         display = projection.createVirtualDisplay("MirrorDeck", w, h, DPI,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, input, null, null)
@@ -64,6 +65,7 @@ object Mirror {
     fun stopCapture() {
         val d = display ?: return
         display = null
+        Diary.note("capture stops")
         displays.unregisterDisplayListener(onDisplay)
         d.release()
         renderer.closeInput()  // also blanks the car, so the last frame does not stay there
@@ -76,12 +78,14 @@ object Mirror {
         try {
             renderer.setOutput(surface, height)
         } catch (e: Exception) {
-            Log.e("MirrorDeck", "Cannot draw on the car surface", e)
+            Diary.note("cannot draw on the car surface ${width}x$height", e)
             return
         }
+        Diary.note("car surface ${width}x$height from ${owner.javaClass.simpleName}")
         car = Car(owner, width, height, Area(0f, 0f, width.toFloat(), height.toFloat()))
         relayout()
         changed()
+        if (owner !== TestPreview) TestPreview.hide(app)  // a real car takes over from the test
     }
 
     fun setCarArea(owner: Any, area: Area) {
@@ -95,6 +99,7 @@ object Mirror {
     fun detachCar(owner: Any) {
         if (car?.owner !== owner) return
         car = null
+        Diary.note("car surface gone")
         renderer.clearOutput()
         changed()
     }

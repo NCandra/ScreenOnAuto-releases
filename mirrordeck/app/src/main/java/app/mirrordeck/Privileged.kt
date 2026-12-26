@@ -9,7 +9,6 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Base64
-import android.util.Log
 import androidx.annotation.VisibleForTesting
 import rikka.shizuku.Shizuku
 import java.io.InputStream
@@ -89,14 +88,14 @@ object Privileged {
     fun sh(command: String, done: (String) -> Unit = {}) = call("sh $command", done)
 
     /** Runs [block] on the command thread, where [callNow] may be used. */
-    fun run(block: () -> Unit) = worker.execute { runCatching(block).onFailure { Log.e(TAG, "privileged", it) } }
+    fun run(block: () -> Unit) = worker.execute { runCatching(block).onFailure { Diary.note("privileged", it) } }
 
     fun callNow(command: String): String? {
         val l = link ?: return null
         return try {
-            synchronized(l) { l(command) }.also { if (it.startsWith("error:")) Log.w(TAG, "$command -> $it") }
+            synchronized(l) { l(command) }.also { if (it.startsWith("error:")) Diary.note("${command.split(' ').take(2).joinToString(" ")} failed: ${it.substringBefore('\n').take(120)}") }
         } catch (e: Exception) {
-            Log.w(TAG, "Privileged connection lost", e)
+            Diary.note("Privileged connection lost", e)
             lost()
             null
         }
@@ -113,7 +112,7 @@ object Privileged {
             Shizuku.bindUserService(shizukuArgs, connection)
         } catch (e: RuntimeException) {
             binding = false
-            Log.w(TAG, "Shizuku", e)
+            Diary.note("Shizuku", e)
         }
     }
 
@@ -123,7 +122,7 @@ object Privileged {
             talk(p.inputStream, p.outputStream)
             root = p
         } catch (e: Exception) {
-            Log.w(TAG, "No root", e)
+            Diary.note("No root", e)
             lost()
         }
     }
@@ -152,6 +151,4 @@ object Privileged {
         link = null
         main.post { listeners.forEach { it() } }
     }
-
-    private const val TAG = "MirrorDeck"
 }

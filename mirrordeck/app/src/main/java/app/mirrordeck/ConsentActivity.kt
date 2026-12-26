@@ -27,6 +27,8 @@ class ConsentActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        Diary.note("consent ${if (resultCode == RESULT_OK) "given" else "refused"}")
+        if (resultCode != RESULT_OK) TestPreview.wanted = false
         if (resultCode == RESULT_OK && data != null) {
             MirrorService.start(this, data)
             Prefs(this).launchPackage?.let(packageManager::getLaunchIntentForPackage)?.let(::startActivity)

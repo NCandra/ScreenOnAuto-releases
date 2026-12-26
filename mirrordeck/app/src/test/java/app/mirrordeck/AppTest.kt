@@ -42,6 +42,30 @@ class AppTest {
         assertEquals(ConsentActivity::class.java.name, shadowOf(app).nextStartedActivity.component!!.className)
     }
 
+    @Test fun everyPageOpens() {
+        for (page in listOf(PictureActivity::class.java, ShortcutsActivity::class.java, AdvancedActivity::class.java))
+            ActivityScenario.launch(page).use { s -> s.onActivity { assertFalse(it.isFinishing) } }
+    }
+
+    @Test fun testModeStartsMirroringAndAsksForAPreview() {
+        ShadowSettings.setCanDrawOverlays(true)
+        ActivityScenario.launch(MainActivity::class.java).use { s ->
+            s.onActivity { it.findViewById<android.view.View>(R.id.list).findViewWithTag<android.view.View>("test").performClick() }
+        }
+        assertTrue(TestPreview.wanted)
+        assertEquals(ConsentActivity::class.java.name, shadowOf(app).nextStartedActivity.component!!.className)
+        TestPreview.wanted = false
+    }
+
+    @Test fun reportHasErrorsButNoAppNames() {
+        Prefs(app).launchPackage = "com.secret.app"
+        Prefs(app).setShortcut(0, "com.secret.app")
+        Diary.note("something broke", IllegalStateException("boom"))
+        val r = Diary.report(app)
+        assertTrue(r, "MirrorDeck 0." in r && "something broke" in r && "boom" in r)
+        assertFalse("secret" in r)
+    }
+
     @Test fun carScreenOffersStartWhenIdle() {
         val t = MirrorScreen(TestCarContext.createCarContext(app)).onGetTemplate() as NavigationTemplate
         assertEquals("Start", t.actionStrip!!.actions[0].title.toString())

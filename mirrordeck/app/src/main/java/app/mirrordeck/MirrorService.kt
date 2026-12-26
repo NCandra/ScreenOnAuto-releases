@@ -15,7 +15,6 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
-import android.util.Log
 import androidx.car.app.connection.CarConnection
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -34,11 +33,15 @@ class MirrorService : Service() {
     private val tweaks: () -> Unit = { PhoneTweaks.update(this) }
 
     private val onConnection = Observer<Int> { type ->
+        Diary.note("car connection type $type")
         if (type == CarConnection.CONNECTION_TYPE_PROJECTION) wasConnected = true
         else if (wasConnected && Prefs(this).stopOnDisconnect) stopSelf()
     }
     private val onProjection = object : MediaProjection.Callback() {
-        override fun onStop() = stopSelf()  // stopped from the system's own screen-share chip
+        override fun onStop() {  // stopped from the system's own screen-share chip
+            if (Mirror.capturing) Diary.note("Android ended the capture")
+            stopSelf()
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -66,7 +69,7 @@ class MirrorService : Service() {
             p.registerCallback(onProjection, Handler(Looper.getMainLooper()))
             Mirror.startCapture(p)
         } catch (e: RuntimeException) {  // consent expired or refused by the system
-            Log.e("MirrorDeck", "Could not start mirroring", e)
+            Diary.note("could not start mirroring", e)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -74,6 +77,7 @@ class MirrorService : Service() {
         PhoneTweaks.update(this)
         Mirror.listeners.add(tweaks)  // applies phone settings once the car shows the mirror
         overlay = PhoneOverlay(this).also { it.show() }
+        if (TestPreview.wanted) TestPreview.show(this)
         connection = CarConnection(this).type.also { it.observeForever(onConnection) }
         return START_NOT_STICKY
     }
@@ -81,6 +85,7 @@ class MirrorService : Service() {
     override fun onDestroy() {
         connection?.removeObserver(onConnection)
         overlay?.hide()
+        TestPreview.hide(this)
         Mirror.listeners.remove(tweaks)
         Mirror.stopCapture()
         PhoneTweaks.update(this)

@@ -8,7 +8,6 @@ import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.os.Handler
 import android.os.HandlerThread
-import android.util.Log
 import android.view.Surface
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -108,7 +107,7 @@ class Renderer {
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
         }
         if (!EGL14.eglSwapBuffers(display, window)) {
-            Log.w("MirrorDeck", "Car surface went away: ${EGL14.eglGetError()}")
+            Diary.note("car surface refused a frame: ${EGL14.eglGetError()}")
             dropWindow()
         }
     }

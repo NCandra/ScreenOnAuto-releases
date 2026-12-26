@@ -107,11 +107,7 @@ class DeviceTest {
     }
 
     @Test fun tapAndScrollReachThePhone() {
-        sh("settings delete secure enabled_accessibility_services")  // a repeated value would not rebind it
-        until("touch service off") { main { TouchService.instance == null } }
-        sh("settings put secure enabled_accessibility_services ${app.packageName}/app.mirrordeck.TouchService")
-        sh("settings put secure accessibility_enabled 1")
-        until("touch service") { main { TouchService.instance != null } }
+        turnTouchOn()
         val a = resumed()!!
         SystemClock.sleep(1500)
 
@@ -131,6 +127,34 @@ class DeviceTest {
         val y = g.dest.top + (at[1] + b.height / 2f) / g.phoneH * g.dest.height
         main { CarTouch.tap(app, x, y) }
         until("the Stop button was pressed") { !main { Mirror.capturing } }
+    }
+
+    @Test fun testModeShowsThePhoneAndTakesTaps() {
+        turnTouchOn()
+        main { TestPreview.show(app) }
+        until("preview is the car") { main { Mirror.carOwner === TestPreview } }
+        SystemClock.sleep(6000)
+        val b = main { TestPreview.texture!!.bitmap!! }
+        java.io.File(app.getExternalFilesDir(null), "preview.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) }
+        val g = main { Mirror.geometry()!! }
+        fun brightAt(px: Int, py: Int): Int {
+            val c = b.getPixel((g.dest.left + px * g.dest.width / g.phoneW).toInt(), (g.dest.top + py * g.dest.height / g.phoneH).toInt())
+            return Color.red(c) + Color.green(c) + Color.blue(c)
+        }
+        assertTrue("the page is visible", brightAt(g.phoneW / 2, g.phoneH / 8) > 60)
+        assertEquals("the preview itself is hidden from the mirror", 0, brightAt(g.phoneW / 2, g.phoneH / 2 + g.phoneH / 8))
+
+        // A finger on the preview, over the picture of the Stop button.
+        val at = IntArray(2)
+        val button = resumed()!!.findViewById<View>(R.id.toggle)
+        main { button.getLocationOnScreen(at) }
+        val x = g.dest.left + (at[0] + button.width / 2f) / g.phoneW * g.dest.width
+        val y = g.dest.top + (at[1] + button.height / 2f) / g.phoneH * g.dest.height
+        val t = IntArray(2)
+        main { TestPreview.texture!!.getLocationOnScreen(t) }
+        sh("input tap ${(t[0] + x).toInt()} ${(t[1] + y).toInt()}")
+        until("the Stop button was pressed through the preview") { !main { Mirror.capturing } }
+        assertFalse(main { TestPreview.shown })
     }
 
     /** Shizuku runs our code as the shell user; so does this, through the same process the root mode starts. */
@@ -172,6 +196,14 @@ class DeviceTest {
         until("Home key left the app") { resumed() == null }
         assertEquals("", Privileged.callNow("pinch 300 500 60 120 80"))  // off our page, where it could press a button
         main { Privileged.disconnect() }
+    }
+
+    private fun turnTouchOn() {
+        sh("settings delete secure enabled_accessibility_services")  // a repeated value would not rebind it
+        until("touch service off") { main { TouchService.instance == null } }
+        sh("settings put secure enabled_accessibility_services ${app.packageName}/app.mirrordeck.TouchService")
+        sh("settings put secure accessibility_enabled 1")
+        until("touch service") { main { TouchService.instance != null } }
     }
 
     private fun save(name: String) = java.io.File(app.getExternalFilesDir(null), "$name.png").outputStream()

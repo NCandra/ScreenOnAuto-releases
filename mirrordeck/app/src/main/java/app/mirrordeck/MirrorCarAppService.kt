@@ -47,6 +47,7 @@ open class MirrorCarAppService : CarAppService() {
 
     override fun onCreateSession(): Session = object : Session() {
         override fun onCreateScreen(intent: Intent): Screen {
+            Diary.note("opened in the car: ${this@MirrorCarAppService.javaClass.simpleName}, car API ${carContext.carAppApiLevel}, host ${carContext.hostInfo?.packageName}")
             Mirror.init(carContext)
             Privileged.init(carContext)
             MediaControl.init(carContext)

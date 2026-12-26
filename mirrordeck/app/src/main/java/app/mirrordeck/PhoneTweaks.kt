@@ -19,7 +19,7 @@ object PhoneTweaks {
         val app = context.applicationContext
         if (!Mirror.capturing) {
             if (applied || Prefs(app).undo.isNotEmpty()) restore(app)
-        } else if (Mirror.live && !applied) {
+        } else if (Mirror.live && !applied && Mirror.carOwner !== TestPreview) {  // a test must not reshape the phone
             applied = true
             val area = Mirror.carArea ?: return
             val dark = Mirror.carDark

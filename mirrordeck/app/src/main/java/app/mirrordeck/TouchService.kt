@@ -25,7 +25,10 @@ class TouchService : AccessibilityService() {
     private var newest = 0
     private val lift = Runnable { liftFinger() }
 
-    override fun onServiceConnected() { instance = this }
+    override fun onServiceConnected() {
+        instance = this
+        Diary.note("touch service on")
+    }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
     override fun onDestroy() {
