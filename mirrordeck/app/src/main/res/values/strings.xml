@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MirrorDeck</string>
+    <string name="status_idle">Not mirroring</string>
+    <string name="status_waiting">Ready – open MirrorDeck on the car screen</string>
+    <string name="status_live">Mirroring to the car</string>
+    <string name="action_start">Start mirroring</string>
+    <string name="action_stop">Stop mirroring</string>
+    <string name="section_permissions">Permissions</string>
+    <string name="perm_overlay">Display over other apps</string>
+    <string name="perm_overlay_why">Keeps the phone awake, dims it, locks rotation, and lets the car start mirroring</string>
+    <string name="perm_touch">Touch control</string>
+    <string name="perm_touch_why">Control the phone from the car screen. Cannot read what is on your screen</string>
+    <string name="perm_notifications">Notifications</string>
+    <string name="perm_notifications_why">Shows when mirroring is on, with a stop button</string>
+    <string name="perm_on">On</string>
+    <string name="perm_off">Set up</string>
+    <string name="section_options">Options</string>
+    <string name="opt_auto_start">Start when opened in the car</string>
+    <string name="opt_stop_disconnect">Stop when the car disconnects</string>
+    <string name="opt_keep_awake">Keep the phone awake *</string>
+    <string name="opt_landscape">Lock the phone in landscape *</string>
+    <string name="opt_auto_dim">Dim the phone after 30 seconds idle *</string>
+    <string name="opt_launch_app">Open an app when mirroring starts</string>
+    <string name="launch_none">None</string>
+    <string name="overlay_needed">Options marked * need “Display over other apps”</string>
+    <string name="safety">Never watch or operate the mirror while driving. DRM-protected video (Netflix and similar) shows as black.</string>
+    <string name="notification_channel">Mirroring</string>
+    <string name="notification_start_channel">Start requests</string>
+    <string name="notification_live">Your phone screen is being mirrored</string>
+    <string name="notification_tap_start">Tap to start mirroring</string>
+    <string name="stop">Stop</string>
+    <string name="start">Start</string>
+    <string name="car_idle_title">Phone mirror is off</string>
+    <string name="car_idle_text">Tap Start, then confirm on your phone while parked</string>
+    <string name="car_check_phone">Confirm on your phone</string>
+    <string name="car_touch_off">Turn on Touch control in MirrorDeck on your phone</string>
+    <string name="touch_service_label">MirrorDeck touch control</string>
+    <string name="touch_service_description">Sends the taps, scrolls and Back / Home / Recent apps presses you make on the car screen to your phone. It cannot read what is on your screen.</string>
+</resources>

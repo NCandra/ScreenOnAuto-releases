@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MirrorDeck" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#BFC2FF</item>
+        <item name="colorOnPrimary">#1B1A6B</item>
+    </style>
+</resources>
