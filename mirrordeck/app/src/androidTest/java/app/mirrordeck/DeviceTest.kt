@@ -144,10 +144,25 @@ class DeviceTest {
         assertTrue("the page is visible", brightAt(g.phoneW / 2, g.phoneH / 8) > 60)
         assertEquals("the preview itself is hidden from the mirror", 0, brightAt(g.phoneW / 2, g.phoneH / 2 + g.phoneH / 8))
 
-        // A finger on the preview, over the picture of the Stop button.
+        fun top() = IntArray(2).also { main { TestPreview.texture!!.getLocationOnScreen(it) } }
+        val before = top()[1]
+        sh("input swipe 150 ${before - 40} 150 ${before - 140} 800")
+        SystemClock.sleep(2000)
+        val up = top()[1]
+        sh("input swipe 150 ${up - 40} 150 ${up + 60} 800")
+        SystemClock.sleep(2000)
+        val down = top()[1]
+        assertTrue("the bar drags the preview: $before, $up, $down", up < before - 50 && down > up + 50)
+
+        // A finger on the preview, over the picture of the Stop button. On a small screen the button
+        // starts out under the preview, where taps are ignored on purpose, so scroll it up first.
         val at = IntArray(2)
-        val button = resumed()!!.findViewById<View>(R.id.toggle)
+        val page = resumed()!!
+        val button = page.findViewById<View>(R.id.toggle)
+        main { button.getLocationOnScreen(at); page.findViewById<View>(R.id.root).scrollBy(0, at[1] - g.phoneH / 5) }
+        SystemClock.sleep(3000)
         main { button.getLocationOnScreen(at) }
+        assertTrue("button is above the preview", at[1] + button.height < top()[1] - 150)
         val x = g.dest.left + (at[0] + button.width / 2f) / g.phoneW * g.dest.width
         val y = g.dest.top + (at[1] + button.height / 2f) / g.phoneH * g.dest.height
         val t = IntArray(2)
