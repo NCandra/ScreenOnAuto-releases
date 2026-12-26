@@ -35,29 +35,29 @@ class TouchService : AccessibilityService() {
     }
 
     fun tap(carX: Float, carY: Float) {
-        val (px, py) = Mirror.geometry(this)?.toPhone(carX, carY) ?: return
+        val (px, py) = Mirror.geometry()?.toPhone(carX, carY) ?: return
         reset()
         play(StrokeDescription(path(px, py), 0, TAP_MS))
     }
 
     /** [dx] / [dy] as Android Auto reports them: previous minus current finger position. */
     fun scroll(dx: Float, dy: Float) {
-        val g = Mirror.geometry(this) ?: return
-        pendingX -= g.lengthToPhone(dx)
-        pendingY -= g.lengthToPhone(dy)
+        val g = Mirror.geometry() ?: return
+        pendingX -= g.dxToPhone(dx)
+        pendingY -= g.dyToPhone(dy)
         if (!busy) pump()
     }
 
     fun fling(vx: Float, vy: Float) {
-        val g = Mirror.geometry(this) ?: return
+        val g = Mirror.geometry() ?: return
         reset()
         val (sx, sy) = g.phoneW / 2f to g.phoneH / 2f
-        val (ex, ey) = g.clamp(sx + g.lengthToPhone(vx) * FLING_MS / 1000f, sy + g.lengthToPhone(vy) * FLING_MS / 1000f)
+        val (ex, ey) = g.clamp(sx + g.dxToPhone(vx) * FLING_MS / 1000f, sy + g.dyToPhone(vy) * FLING_MS / 1000f)
         play(StrokeDescription(path(sx, sy, ex, ey), 0, FLING_MS))
     }
 
     fun scale(focusX: Float, focusY: Float, factor: Float) {
-        val g = Mirror.geometry(this) ?: return
+        val g = Mirror.geometry() ?: return
         if (factor <= 0f) return
         if (stroke != null) reset()
         pendingScale *= factor
@@ -76,7 +76,7 @@ class TouchService : AccessibilityService() {
 
     private fun pump() {
         handler.removeCallbacks(lift)
-        val g = Mirror.geometry(this) ?: return reset()
+        val g = Mirror.geometry() ?: return reset()
         val last = stroke
         if (last == null) {
             x = g.phoneW / 2f

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The rows are added by MainActivity. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
     android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    <LinearLayout android:id="@+id/list" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="20dp">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="@string/app_name" android:textAppearance="?attr/textAppearanceHeadlineMedium" />
@@ -9,39 +10,5 @@
             android:layout_marginTop="4dp" android:accessibilityLiveRegion="polite" android:textAppearance="?attr/textAppearanceBodyLarge" />
         <com.google.android.material.button.MaterialButton android:id="@+id/toggle" android:layout_width="match_parent"
             android:layout_height="64dp" android:layout_marginTop="12dp" />
-        <TextView style="@style/Section" android:text="@string/section_permissions" />
-        <LinearLayout android:id="@+id/perm_overlay" style="@style/Row">
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                <TextView style="@style/RowTitle" android:text="@string/perm_overlay" />
-                <TextView style="@style/RowNote" android:text="@string/perm_overlay_why" />
-            </LinearLayout>
-            <TextView android:id="@+id/perm_overlay_state" style="@style/RowState" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/perm_touch" style="@style/Row">
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                <TextView style="@style/RowTitle" android:text="@string/perm_touch" />
-                <TextView style="@style/RowNote" android:text="@string/perm_touch_why" />
-            </LinearLayout>
-            <TextView android:id="@+id/perm_touch_state" style="@style/RowState" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/perm_notifications" style="@style/Row">
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                <TextView style="@style/RowTitle" android:text="@string/perm_notifications" />
-                <TextView style="@style/RowNote" android:text="@string/perm_notifications_why" />
-            </LinearLayout>
-            <TextView android:id="@+id/perm_notifications_state" style="@style/RowState" />
-        </LinearLayout>
-        <TextView style="@style/Section" android:text="@string/section_options" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/opt_auto_start" style="@style/RowSwitch" android:text="@string/opt_auto_start" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/opt_stop_disconnect" style="@style/RowSwitch" android:text="@string/opt_stop_disconnect" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/opt_keep_awake" style="@style/RowSwitch" android:text="@string/opt_keep_awake" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/opt_landscape" style="@style/RowSwitch" android:text="@string/opt_landscape" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/opt_auto_dim" style="@style/RowSwitch" android:text="@string/opt_auto_dim" />
-        <LinearLayout android:id="@+id/launch_app" style="@style/Row">
-            <TextView style="@style/RowTitle" android:layout_width="0dp" android:layout_weight="1" android:text="@string/opt_launch_app" />
-            <TextView android:id="@+id/launch_app_value" style="@style/RowState" />
-        </LinearLayout>
-        <TextView style="@style/RowNote" android:text="@string/overlay_needed" />
-        <TextView style="@style/RowNote" android:layout_marginTop="20dp" android:text="@string/safety" />
     </LinearLayout>
 </ScrollView>

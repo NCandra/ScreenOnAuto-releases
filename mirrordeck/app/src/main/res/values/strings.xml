@@ -22,6 +22,7 @@
     <string name="opt_landscape">Lock the phone in landscape *</string>
     <string name="opt_auto_dim">Dim the phone after 30 seconds idle *</string>
     <string name="opt_launch_app">Open an app when mirroring starts</string>
+    <string name="opt_pick_app">Choose an app</string>
     <string name="launch_none">None</string>
     <string name="overlay_needed">Options marked * need “Display over other apps”</string>
     <string name="safety">Never watch or operate the mirror while driving. DRM-protected video (Netflix and similar) shows as black.</string>
@@ -37,4 +38,55 @@
     <string name="car_touch_off">Turn on Touch control in MirrorDeck on your phone</string>
     <string name="touch_service_label">MirrorDeck touch control</string>
     <string name="touch_service_description">Sends the taps, scrolls and Back / Home / Recent apps presses you make on the car screen to your phone. It cannot read what is on your screen.</string>
+    <string name="split_name">MirrorDeck Split</string>
+    <string name="media_name">MirrorDeck Media</string>
+    <string name="perm_media">Media access</string>
+    <string name="perm_media_why">Shows and controls what is playing. Android calls this notification access; your notifications are not read</string>
+    <string name="section_picture">Car picture</string>
+    <string name="night_dim">Darken the car picture</string>
+    <string name="night_strength">Darkness</string>
+    <string name="stretch">Stretch to fill the car screen</string>
+    <string name="crop_left">Crop left</string>
+    <string name="crop_top">Crop top</string>
+    <string name="crop_right">Crop right</string>
+    <string name="crop_bottom">Crop bottom</string>
+    <string name="percent">%1$s: %2$d%%</string>
+    <string name="section_shortcuts">App shortcuts on the car screen *</string>
+    <string name="shortcut">Shortcut %1$d</string>
+    <string name="section_privileged">Shizuku / root (optional)</string>
+    <string name="priv_status">Connection</string>
+    <string name="priv_off">Off</string>
+    <string name="priv_on">Connected</string>
+    <string name="priv_waiting">Not connected</string>
+    <string name="priv_shizuku">Shizuku</string>
+    <string name="priv_root">Root</string>
+    <string name="priv_no_shizuku">Shizuku is not running. Start it in the Shizuku app, then try again.</string>
+    <string name="priv_undo">Phone settings have not been put back yet. Connect above, then tap here to restore them.</string>
+    <string name="priv_note">The phone settings below change only while mirroring and are put back when it stops. If you unplug the phone, Shizuku may stop first: start it again and they are restored.</string>
+    <string name="skip_consent">Don’t ask before mirroring</string>
+    <string name="screen_off">Turn the phone screen off when dimming</string>
+    <string name="direct_touch">Touch without the accessibility service</string>
+    <string name="match_car">Match the phone screen to the car *</string>
+    <string name="follow_night">Follow the car’s day / night mode</string>
+    <string name="font_size">Font size while mirroring</string>
+    <string name="nav_mode">Navigation while mirroring</string>
+    <string name="home_app">Home app while mirroring</string>
+    <string name="unchanged">Unchanged</string>
+    <string name="car_panel_title">Apps and media</string>
+    <string name="car_toggle">Start / Stop</string>
+    <string name="car_play_pause">Play / Pause</string>
+    <string name="car_next">Next</string>
+    <string name="car_previous">Previous</string>
+    <string name="car_overlay_off">Allow “Display over other apps” for MirrorDeck on your phone</string>
+    <string name="car_split_too_old">The split mirror needs a newer Android Auto. Update it on your phone, or use the full-screen MirrorDeck.</string>
+    <string-array name="night_dim_modes">
+        <item>Never</item>
+        <item>When the car is in night mode</item>
+        <item>Always</item>
+    </string-array>
+    <string-array name="nav_modes">
+        <item>3 buttons</item>
+        <item>2 buttons</item>
+        <item>Gestures</item>
+    </string-array>
 </resources>

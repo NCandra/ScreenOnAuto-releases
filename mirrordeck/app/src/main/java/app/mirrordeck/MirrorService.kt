@@ -31,6 +31,8 @@ class MirrorService : Service() {
     private var connection: LiveData<Int>? = null
     private var wasConnected = false
 
+    private val tweaks: () -> Unit = { PhoneTweaks.update(this) }
+
     private val onConnection = Observer<Int> { type ->
         if (type == CarConnection.CONNECTION_TYPE_PROJECTION) wasConnected = true
         else if (wasConnected && Prefs(this).stopOnDisconnect) stopSelf()
@@ -60,6 +62,7 @@ class MirrorService : Service() {
                 return START_NOT_STICKY
             }
             projection = p
+            Mirror.init(this)
             p.registerCallback(onProjection, Handler(Looper.getMainLooper()))
             Mirror.startCapture(p)
         } catch (e: RuntimeException) {  // consent expired or refused by the system
@@ -68,6 +71,8 @@ class MirrorService : Service() {
             return START_NOT_STICKY
         }
         getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_START)
+        PhoneTweaks.update(this)
+        Mirror.listeners.add(tweaks)  // applies phone settings once the car shows the mirror
         overlay = PhoneOverlay(this).also { it.show() }
         connection = CarConnection(this).type.also { it.observeForever(onConnection) }
         return START_NOT_STICKY
@@ -76,7 +81,9 @@ class MirrorService : Service() {
     override fun onDestroy() {
         connection?.removeObserver(onConnection)
         overlay?.hide()
+        Mirror.listeners.remove(tweaks)
         Mirror.stopCapture()
+        PhoneTweaks.update(this)
         projection?.apply {
             unregisterCallback(onProjection)
             stop()

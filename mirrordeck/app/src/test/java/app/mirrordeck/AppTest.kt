@@ -2,13 +2,13 @@ package app.mirrordeck
 
 import android.app.NotificationManager
 import android.content.Intent
-import android.view.Surface
-import android.graphics.SurfaceTexture
+import androidx.car.app.model.GridTemplate
+import androidx.car.app.navigation.model.MapWithContentTemplate
 import androidx.car.app.navigation.model.NavigationTemplate
 import androidx.car.app.testing.TestCarContext
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
-import org.junit.After
+import org.junit.Before
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,13 +23,13 @@ import org.robolectric.shadows.ShadowSettings
 class AppTest {
     private val app = ApplicationProvider.getApplicationContext<android.app.Application>()
 
-    @After fun tearDown() = Mirror.detachCar()
+    @Before fun setUp() = Mirror.init(app)
 
     @Test fun phoneScreenOpensAndSavesOptions() {
         ActivityScenario.launch(MainActivity::class.java).use { s ->
             s.onActivity { a ->
                 assertEquals("Not mirroring", a.findViewById<android.widget.TextView>(R.id.status).text)
-                a.findViewById<android.view.View>(R.id.opt_auto_dim).performClick()
+                a.findViewById<android.view.View>(R.id.list).findViewWithTag<android.view.View>("autoDim").performClick()
             }
         }
         assertTrue(Prefs(app).autoDim)
@@ -76,10 +76,36 @@ class AppTest {
         assertFalse(Mirror.capturing)
     }
 
-    @Test fun badCarSurfaceIsIgnored() {
-        Mirror.attachCar(Surface(SurfaceTexture(0)), 0, 0, 0)
-        assertNull(Mirror.geometry(app))
-        Mirror.attachCar(Surface(SurfaceTexture(0)), 1280, 720, 160)
-        assertNotNull(Mirror.geometry(app))
+    @Test fun splitScreenBuildsWithFourShortcuts() {
+        val prefs = Prefs(app)
+        repeat(4) { i ->
+            val pkg = "test.app$i"
+            shadowOf(app.packageManager).installPackage(android.content.pm.PackageInfo().apply {
+                packageName = pkg
+                applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = pkg; name = pkg }
+            })
+            prefs.setShortcut(i, pkg)
+        }
+        val t = SplitScreen(TestCarContext.createCarContext(app)).template(on = true) as MapWithContentTemplate
+        assertEquals(6, (t.contentTemplate as GridTemplate).singleList!!.items.size)
+        assertEquals(4, t.mapController!!.mapActionStrip!!.actions.size)
+        PanelScreen(TestCarContext.createCarContext(app)).onGetTemplate()
+        TooOldScreen(TestCarContext.createCarContext(app)).onGetTemplate()
+    }
+
+    @Test fun nightDimFollowsItsMode() {
+        val p = Prefs(app).apply { nightStrength = 40 }
+        assertEquals(1f, Mirror.brightness(p, dark = true), 0f)
+        p.nightDim = Prefs.DIM_WITH_CAR
+        assertEquals(1f, Mirror.brightness(p, dark = false), 0f)
+        assertEquals(0.6f, Mirror.brightness(p, dark = true), 0.001f)
+        p.nightDim = Prefs.DIM_ALWAYS
+        assertEquals(0.6f, Mirror.brightness(p, dark = false), 0.001f)
+    }
+
+    @Test fun mediaServiceTurnsStrangersAway() {
+        val s = Robolectric.buildService(MediaProxyService::class.java).create().get()
+        assertNull(s.onGetRoot("com.example.spy", 1, null))
+        assertNotNull(s.onGetRoot("com.google.android.projection.gearhead", 1, null))
     }
 }
